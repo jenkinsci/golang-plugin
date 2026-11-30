@@ -1,13 +1,14 @@
 package org.jenkinsci.plugins.golang;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import static org.jenkinsci.plugins.golang.GolangInstaller.GolangInstallable;
 import static org.jenkinsci.plugins.golang.GolangInstaller.GolangRelease;
 import static org.jenkinsci.plugins.golang.GolangInstaller.InstallationFailedException;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class GolangInstallerTest {
+class GolangInstallerTest {
 
     // These are definitions of available Go packages, as would be listed in the Jenkins installer JSON
     private static final GolangInstallable FREEBSD_32 = createPackage("freebsd", "386");
@@ -27,19 +28,19 @@ public class GolangInstallerTest {
     // As of Go 1.5, there is only a single OS X build distributed, with no OS X version set
     private static final GolangInstallable OS_X_GO_1_5 = createPackage("darwin", "amd64");
 
-    @Test(expected = InstallationFailedException.class)
-    public void testUnsupportedOs() throws InstallationFailedException {
+    @Test
+    void testUnsupportedOs() {
         // Given we have configured a release we want to install
         GolangRelease release = createReleaseInfo();
 
         // When we try to get the install package for an OS which is not supported
-        GolangInstaller.getInstallCandidate(release, "Android", "armv7a", null);
-
         // Then an exception should be thrown
+        assertThrows(InstallationFailedException.class,
+            () -> GolangInstaller.getInstallCandidate(release, "Android", "armv7a", null));
     }
 
     @Test
-    public void testFreeBsdInstallation() throws InstallationFailedException {
+    void testFreeBsdInstallation() throws InstallationFailedException {
         // Given we have configured a release we want to install
         GolangRelease release = createReleaseInfo();
 
@@ -47,11 +48,11 @@ public class GolangInstallerTest {
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "FreeBSD", "amd64", "10.2-RELEASE");
 
         // Then we should get the correct FreeBSD package
-        assertEquals("Got unexpected package", FREEBSD_64, pkg);
+        assertEquals(FREEBSD_64, pkg, "Got unexpected package");
     }
 
     @Test
-    public void testFreeBsd32BitInstallation() throws InstallationFailedException {
+    void testFreeBsd32BitInstallation() throws InstallationFailedException {
         // Given we have configured a release we want to install
         GolangRelease release = createReleaseInfo();
 
@@ -59,22 +60,21 @@ public class GolangInstallerTest {
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "FreeBSD", "i386", "10.2-RELEASE");
 
         // Then we should get the correct FreeBSD package
-        assertEquals("Got unexpected package", FREEBSD_32, pkg);
-    }
-
-    @Test(expected = InstallationFailedException.class)
-    public void testUnsupportedFreeBsd32BitInstallation() throws InstallationFailedException {
-        // Given we have configured a Go 1.5 release we want to install
-        GolangRelease release = createReleaseInfo(OS_X_GO_1_5, FREEBSD_64, LINUX_32, LINUX_64, LINUX_ARM64);
-
-        // When we try to get the install package for 32-bit FreeBSD
-        GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "FreeBSD", "i386", "10.2-RELEASE");
-
-        // Then an exception should be thrown, as there is no 32-bit package
+        assertEquals(FREEBSD_32, pkg, "Got unexpected package");
     }
 
     @Test
-    public void testLinuxArm32BitInstallation() throws InstallationFailedException {
+    void testUnsupportedFreeBsd32BitInstallation() {
+        GolangRelease release = createReleaseInfo(OS_X_GO_1_5, FREEBSD_64, LINUX_32, LINUX_64, LINUX_ARM64);
+
+        // When we try to get the install package for 32-bit FreeBSD
+        // Then an exception should be thrown, as there is no 32-bit package
+        assertThrows(InstallationFailedException.class,
+            () -> GolangInstaller.getInstallCandidate(release, "FreeBSD", "i386", "10.2-RELEASE"));
+    }
+
+    @Test
+    void testLinuxArm32BitInstallation() throws InstallationFailedException {
         // Given we have configured a release we want to install
         GolangRelease release = createReleaseInfo();
 
@@ -82,11 +82,11 @@ public class GolangInstallerTest {
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "linux", "arm", "5.4.0");
 
         // Then we should get the correct Linux ARM 32-bit package
-        assertEquals("Got unexpected package", LINUX_ARM32, pkg);
+        assertEquals(LINUX_ARM32, pkg, "Got unexpected package");
     }
 
     @Test
-    public void testLinuxArm32BitInstallationAlias() throws InstallationFailedException {
+    void testLinuxArm32BitInstallationAlias() throws InstallationFailedException {
         // Given we have configured a release we want to install
         GolangRelease release = createReleaseInfo();
 
@@ -94,11 +94,11 @@ public class GolangInstallerTest {
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "linux", "aarch32", "5.4.0");
 
         // Then we should get the correct Linux ARM 32-bit package
-        assertEquals("Got unexpected package", LINUX_ARM32, pkg);
+        assertEquals(LINUX_ARM32, pkg, "Got unexpected package");
     }
 
     @Test
-    public void testLinuxAarch64BitInstallation() throws InstallationFailedException {
+    void testLinuxAarch64BitInstallation() throws InstallationFailedException {
         // Given we have configured a release we want to install
         GolangRelease release = createReleaseInfo();
 
@@ -106,11 +106,11 @@ public class GolangInstallerTest {
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "linux", "aarch64", "5.4.0");
 
         // Then we should get the correct Linux ARM 64-bit package
-        assertEquals("Got unexpected package", LINUX_ARM64, pkg);
+        assertEquals(LINUX_ARM64, pkg, "Got unexpected package");
     }
 
     @Test
-    public void testLinuxArm64BitInstallationAlias() throws InstallationFailedException {
+    void testLinuxArm64BitInstallationAlias() throws InstallationFailedException {
         // Given we have configured a release we want to install
         GolangRelease release = createReleaseInfo();
 
@@ -118,46 +118,46 @@ public class GolangInstallerTest {
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "linux", "arm64", "5.4.0");
 
         // Then we should get the correct Linux ARM 64-bit package
-        assertEquals("Got unexpected package", LINUX_ARM64, pkg);
+        assertEquals(LINUX_ARM64, pkg, "Got unexpected package");
     }
 
     @Test
-    public void testOpenBsdInstallation() throws InstallationFailedException {
+    void testOpenBsdInstallation() throws InstallationFailedException {
         GolangRelease release = createReleaseInfo();
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "OpenBSD", "amd64", "7.3");
-        assertEquals("Got unexpected package", OPENBSD_64, pkg);
+        assertEquals(OPENBSD_64, pkg, "Got unexpected package");
     }
 
     @Test
-    public void testLinuxRiscv64Installation() throws InstallationFailedException {
+    void testLinuxRiscv64Installation() throws InstallationFailedException {
         GolangRelease release = createReleaseInfo();
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "Linux", "riscv64", "6.1.0");
-        assertEquals("Got unexpected package", LINUX_RISCV64, pkg);
+        assertEquals(LINUX_RISCV64, pkg, "Got unexpected package");
     }
 
     @Test
-    public void testLinuxPpc64leInstallation() throws InstallationFailedException {
+    void testLinuxPpc64leInstallation() throws InstallationFailedException {
         GolangRelease release = createReleaseInfo();
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "Linux", "ppc64le", "5.14.0");
-        assertEquals("Got unexpected package", LINUX_PPC64LE, pkg);
+        assertEquals(LINUX_PPC64LE, pkg, "Got unexpected package");
     }
 
     @Test
-    public void testLinuxLoong64Installation() throws InstallationFailedException {
+    void testLinuxLoong64Installation() throws InstallationFailedException {
         GolangRelease release = createReleaseInfo();
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "Linux", "loong64", "6.1.0");
-        assertEquals("Got unexpected package", LINUX_LOONG64, pkg);
+        assertEquals(LINUX_LOONG64, pkg, "Got unexpected package");
     }
 
     @Test
-    public void testMacOsAliasInstallation() throws InstallationFailedException {
+    void testMacOsAliasInstallation() throws InstallationFailedException {
         GolangRelease release = createReleaseInfo(OS_X_GO_1_5);
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "macOS", "x86_64", "14.0");
-        assertEquals("Got unexpected package", OS_X_GO_1_5, pkg);
+        assertEquals(OS_X_GO_1_5, pkg, "Got unexpected package");
     }
 
     @Test
-    public void testLatestGo15PackageForOsXVersionReturned() throws InstallationFailedException {
+    void testLatestGo15PackageForOsXVersionReturned() throws InstallationFailedException {
         // Given we have configured a Go 1.5 release we want to install
         GolangRelease release = createReleaseInfo(LINUX_32, LINUX_64, LINUX_ARM64, OS_X_GO_1_5);
 
@@ -165,11 +165,11 @@ public class GolangInstallerTest {
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "Mac OS X", "x86_64", "10.11.12");
 
         // Then we should get the sole OS X package
-        assertEquals("Got unexpected package", OS_X_GO_1_5, pkg);
+        assertEquals(OS_X_GO_1_5, pkg, "Got unexpected package");
     }
 
     @Test
-    public void testLatestPackageForOsXVersionReturned() throws InstallationFailedException {
+    void testLatestPackageForOsXVersionReturned() throws InstallationFailedException {
         // Given we have configured a release we want to install
         GolangRelease release = createReleaseInfo();
 
@@ -177,11 +177,11 @@ public class GolangInstallerTest {
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "Mac OS X", "x86_64", "10.11.12");
 
         // Then we should get the newest package which is older than our version
-        assertEquals("Got unexpected package", OS_X_10_8_64, pkg);
+        assertEquals(OS_X_10_8_64, pkg, "Got unexpected package");
     }
 
     @Test
-    public void testLatestPackageFor32BitOsXVersionReturned() throws InstallationFailedException {
+    void testLatestPackageFor32BitOsXVersionReturned() throws InstallationFailedException {
         // Given we have configured a release we want to install
         GolangRelease release = createReleaseInfo();
 
@@ -189,11 +189,11 @@ public class GolangInstallerTest {
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "Mac OS X", "i386", "10.11.12");
 
         // Then we should get the newest package which is older than our version
-        assertEquals("Got unexpected package", OS_X_10_8_32, pkg);
+        assertEquals(OS_X_10_8_32, pkg, "Got unexpected package");
     }
 
     @Test
-    public void testEarlierPackageForOsXVersionReturned() throws InstallationFailedException {
+    void testEarlierPackageForOsXVersionReturned() throws InstallationFailedException {
         // Given we have configured a release we want to install
         GolangRelease release = createReleaseInfo();
 
@@ -201,11 +201,11 @@ public class GolangInstallerTest {
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "Mac OS X", "x86_64", "10.7");
 
         // Then we should get the newest package which is older than our version
-        assertEquals("Got unexpected package", OS_X_10_6_64, pkg);
+        assertEquals(OS_X_10_6_64, pkg, "Got unexpected package");
     }
 
     @Test
-    public void testEarlierPackageFor32BitOsXVersionReturned() throws InstallationFailedException {
+    void testEarlierPackageFor32BitOsXVersionReturned() throws InstallationFailedException {
         // Given we have configured a release we want to install
         GolangRelease release = createReleaseInfo();
 
@@ -213,11 +213,11 @@ public class GolangInstallerTest {
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "Mac OS X", "i386", "10.7");
 
         // Then we should get the newest 32-bit package which is older than our version
-        assertEquals("Got unexpected package", OS_X_10_6_32, pkg);
+        assertEquals(OS_X_10_6_32, pkg, "Got unexpected package");
     }
 
     @Test
-    public void testExactMatchPackageForOsXVersionReturned() throws InstallationFailedException {
+    void testExactMatchPackageForOsXVersionReturned() throws InstallationFailedException {
         // Given we have configured a release we want to install
         GolangRelease release = createReleaseInfo();
 
@@ -225,18 +225,20 @@ public class GolangInstallerTest {
         GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "Mac OS X", "x86_64", "10.6");
 
         // Then we should get the package which matches the given version exactly
-        assertEquals("Got unexpected package", OS_X_10_6_64, pkg);
+        assertEquals(OS_X_10_6_64, pkg, "Got unexpected package");
     }
 
-    @Test(expected = InstallationFailedException.class)
-    public void testUnsupportedOsXVersion() throws InstallationFailedException {
+    @Test
+    void testUnsupportedOsXVersion() {
         // Given we have configured a release we want to install
         GolangRelease release = createReleaseInfo();
 
         // When we try to get a install package which has an exact match on OS X version
-        GolangInstallable pkg = GolangInstaller.getInstallCandidate(release, "Mac OS X", "x86_64", "10.5");
-
         // Then an exception should be thrown
+        assertThrows(InstallationFailedException.class,
+            () -> GolangInstaller.getInstallCandidate(release, "Mac OS X", "x86_64", "10.5"));
+
+
     }
 
     private static GolangRelease createReleaseInfo() {
