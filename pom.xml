@@ -10,7 +10,7 @@
 
   <groupId>org.jenkins-ci.plugins</groupId>
   <artifactId>golang</artifactId>
-  <version>1.5-SNAPSHOT</version>
+  <version>${changelist}</version>
   <packaging>hpi</packaging>
 
   <name>Go Plugin</name>
@@ -41,10 +41,11 @@
     <connection>scm:git:https://github.com/jenkinsci/golang-plugin.git</connection>
     <developerConnection>scm:git:git@github.com:jenkinsci/golang-plugin.git</developerConnection>
     <url>https://github.com/jenkinsci/golang-plugin</url>
-    <tag>HEAD</tag>
+    <tag>${scmTag}</tag>
   </scm>
 
   <properties>
+    <changelist>999999-SNAPSHOT</changelist>
     <gitHubRepo>jenkinsci/golang-plugin</gitHubRepo>
     <jenkins.baseline>2.555</jenkins.baseline>
     <jenkins.version>${jenkins.baseline}.3</jenkins.version>
